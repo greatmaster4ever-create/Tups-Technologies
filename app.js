@@ -1,10 +1,14 @@
+
 console.log("APP JS LOADED");
 
-// 🔴 REPLACE THESE WITH YOUR REAL SUPABASE DETAILS
+// SUPABASE DETAILS
 const supabaseUrl = "https://sgdrncpiqingjwxmkqij.supabase.co";
-const supabaseKey = "sb_publishable_CFLKvoqepTX4UqzG5XjumQ_TJ2T2hFj";
+const supabaseKey = "sb_publishable_CFLKvoqepTX4UqzG5XjumQ_Tj2T2hFj";
 
-// create client
+// TEMPORARILY RESTRICTED SCHOOLS
+const restrictedStudentDashboardSchools = ["CWA2026"];
+
+// Create client
 const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -31,16 +35,10 @@ window.addEventListener("DOMContentLoaded", () => {
     }
 
     alert("Login successful");
-    
-  sessionStorage.setItem(
-  "school_code",
-  data.school_code
-);
+
+    sessionStorage.setItem("school_code", data.school_code);
 
     window.location.href = data.school_page;
-
-    // NEXT STEP (we will enable redirect later)
-    // window.location.href = data.school_page;
   });
 });
 
@@ -52,29 +50,23 @@ function openResultChecker() {
   document.getElementById("resultViewer").innerHTML = "";
 }
 
-window.openResultChecker =
-  openResultChecker;
+window.openResultChecker = openResultChecker;
 
 function closeResultChecker() {
-  // 1. Hide modal
   document.getElementById("resultModal").style.display = "none";
 
-  // 2. Clear input fields
   document.getElementById("resultSchoolCode").value = "";
   document.getElementById("resultRegNo").value = "";
 
   document
-.getElementById("resultCard")
-.classList.remove("show-result");
+    .getElementById("resultCard")
+    .classList.remove("show-result");
 
-  // 3. Clear previous result display
   document.getElementById("resultViewer").innerHTML = "";
 }
 
 function downloadResult(fileUrl) {
-
-  const match =
-    fileUrl.match(/\/d\/(.*?)\//);
+  const match = fileUrl.match(/\/d\/(.*?)\//);
 
   if (!match) {
     alert("Invalid Google Drive link.");
@@ -147,13 +139,11 @@ async function checkStudentResult() {
       return;
     }
 
-    // Preserve the existing rule: no matching fee record means expected fee is 0.
     const expected = Number(fee?.term_fee) || 0;
     const paid = Number(data.total_fees_paid) || 0;
     const fullyPaid = paid >= expected;
 
-    // 3. Ask the Edge Function to check the student's exception.
-    // This also lets the function reset the exception when fees are fully paid.
+    // 3. Check the student's exception.
     let allowUnpaidResults = false;
     let accessCheckSucceeded = false;
 
@@ -187,9 +177,7 @@ async function checkStudentResult() {
     }
 
     // 4. Fully paid students can view results automatically.
-    // The Edge Function has also been asked to reset their exception.
     if (!fullyPaid) {
-      // If the access service fails, do not grant an unpaid-result exception.
       if (!accessCheckSucceeded || !allowUnpaidResults) {
         resultViewer.innerHTML = `
           <p style="color:red;font-weight:bold;">
@@ -200,7 +188,7 @@ async function checkStudentResult() {
       }
     }
 
-    // 5. Check that a result has actually been published.
+    // 5. Check that a result has been published.
     if (
       typeof data.result_url !== "string" ||
       !data.result_url.trim()
@@ -213,7 +201,7 @@ async function checkStudentResult() {
       return;
     }
 
-    // 6. Display the result and preserve the existing download feature.
+    // 6. Display the result.
     const previewUrl = data.result_url.replace("/view", "/preview");
 
     resultViewer.innerHTML = `
@@ -247,113 +235,86 @@ async function checkStudentResult() {
 
 /* =====================================================
    STUDENT INFO CHECKER
-   NEW MODULE — DO NOT MODIFY EXISTING CODE ABOVE
 ===================================================== */
 
 function openStudentInfoChecker() {
+  const modal = document.getElementById("studentInfoModal");
 
-    const modal =
-        document.getElementById(
-            "studentInfoModal"
-        );
+  if (!modal) {
+    console.error("Student Info modal not found.");
+    return;
+  }
 
-    if (!modal) {
-        console.error(
-            "Student Info modal not found."
-        );
-        return;
-    }
+  document.getElementById("studentInfoSchoolCode").value = "";
+  document.getElementById("studentInfoRegNo").value = "";
 
-    document.getElementById(
-        "studentInfoSchoolCode"
-    ).value = "";
-
-    document.getElementById(
-        "studentInfoRegNo"
-    ).value = "";
-
-    modal.style.display = "flex";
+  modal.style.display = "flex";
 }
-
 
 /* =====================================================
    CLOSE STUDENT INFO CHECKER
 ===================================================== */
 
 function closeStudentInfoChecker() {
+  const modal = document.getElementById("studentInfoModal");
 
-    const modal =
-        document.getElementById(
-            "studentInfoModal"
-        );
+  if (!modal) {
+    return;
+  }
 
-    if (!modal) {
-        return;
-    }
-
-    modal.style.display = "none";
+  modal.style.display = "none";
 }
-
 
 /* =====================================================
    VIEW STUDENT INFO
 ===================================================== */
 
 function viewStudentInfoDashboard() {
+  const schoolCode = document
+    .getElementById("studentInfoSchoolCode")
+    .value.trim();
 
-    const schoolCode =
-        document.getElementById(
-            "studentInfoSchoolCode"
-        ).value.trim();
+  const regNo = document
+    .getElementById("studentInfoRegNo")
+    .value.trim();
 
-    const regNo =
-        document.getElementById(
-            "studentInfoRegNo"
-        ).value.trim();
+  if (!schoolCode) {
+    alert("Please enter the School Code.");
+    return;
+  }
 
+  if (!regNo) {
+    alert("Please enter the Admission Number.");
+    return;
+  }
 
-    if (!schoolCode) {
-
-        alert(
-            "Please enter the School Code."
-        );
-
-        return;
-    }
-
-
-    if (!regNo) {
-
-        alert(
-            "Please enter the Admission Number."
-        );
-
-        return;
-    }
-
-
-   const dashboardUrl =
-    "student-dashboard-template.html"
-    + "?school="
-    + encodeURIComponent(
-        schoolCode
+  // TEMPORARY RESTRICTION: CWA2026
+  if (
+    restrictedStudentDashboardSchools.includes(
+      schoolCode.toUpperCase()
     )
-    + "&reg_no="
-    + encodeURIComponent(
-        regNo
-    );
-	
-sessionStorage.setItem(
+  ) {
+    alert("The school dashboard is not open for your school yet.");
+    return;
+  }
+
+  // Continue normally for all other schools.
+  const dashboardUrl =
+    "student-dashboard-template.html" +
+    "?school=" +
+    encodeURIComponent(schoolCode) +
+    "&reg_no=" +
+    encodeURIComponent(regNo);
+
+  sessionStorage.setItem(
     "student_dashboard_school",
     schoolCode
-);
+  );
 
-sessionStorage.setItem(
+  sessionStorage.setItem(
     "student_dashboard_reg_no",
     regNo
-);
+  );
 
-window.location.href =
-    dashboardUrl;
-
+  window.location.href = dashboardUrl;
 }
