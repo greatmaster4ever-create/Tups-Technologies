@@ -5,9 +5,6 @@ console.log("APP JS LOADED");
 const supabaseUrl = "https://sgdrncpiqingjwxmkqij.supabase.co";
 const supabaseKey = "sb_publishable_CFLKvoqepTX4UqzG5XjumQ_Tj2T2hFj";
 
-// TEMPORARILY RESTRICTED SCHOOLS
-const restrictedStudentDashboardSchools = ["CWA2026"];
-
 // Create client
 const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
@@ -30,13 +27,17 @@ window.addEventListener("DOMContentLoaded", () => {
       .single();
 
     if (error || !data) {
+      console.error("School login error:", error);
       alert("Invalid login details");
       return;
     }
 
     alert("Login successful");
 
-    sessionStorage.setItem("school_code", data.school_code);
+    sessionStorage.setItem(
+      "school_code",
+      data.school_code
+    );
 
     window.location.href = data.school_page;
   });
@@ -139,6 +140,7 @@ async function checkStudentResult() {
       return;
     }
 
+    // Preserve existing rule: no matching fee record means expected fee is 0.
     const expected = Number(fee?.term_fee) || 0;
     const paid = Number(data.total_fees_paid) || 0;
     const fullyPaid = paid >= expected;
@@ -201,7 +203,7 @@ async function checkStudentResult() {
       return;
     }
 
-    // 6. Display the result.
+    // 6. Display result and preserve download feature.
     const previewUrl = data.result_url.replace("/view", "/preview");
 
     resultViewer.innerHTML = `
@@ -288,17 +290,14 @@ function viewStudentInfoDashboard() {
     return;
   }
 
-  // TEMPORARY RESTRICTION: CWA2026
-  if (
-    restrictedStudentDashboardSchools.includes(
-      schoolCode.toUpperCase()
-    )
-  ) {
+  // TEMPORARY RESTRICTION: CWA2026 ONLY.
+  // This restriction does not affect the main school login.
+  if (schoolCode.toUpperCase() === "CWA2026") {
     alert("The school dashboard is not open for your school yet.");
     return;
   }
 
-  // Continue normally for all other schools.
+  // All other schools continue normally.
   const dashboardUrl =
     "student-dashboard-template.html" +
     "?school=" +
