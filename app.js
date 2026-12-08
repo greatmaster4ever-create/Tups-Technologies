@@ -1,9 +1,8 @@
-
 console.log("APP JS LOADED");
 
 // 🔴 REPLACE THESE WITH YOUR REAL SUPABASE DETAILS
 const supabaseUrl = "https://sgdrncpiqingjwxmkqij.supabase.co";
-const supabaseKey = "sb_publishable_CFLKvoqepTX4UqzG5XjumQ_Tj2T2hFj";
+const supabaseKey = "sb_publishable_CFLKvoqepTX4UqzG5XjumQ_TJ2T2hFj";
 
 // create client
 const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
@@ -327,17 +326,6 @@ function viewStudentInfoDashboard() {
 
         alert(
             "Please enter the Admission Number."
-        );
-
-        return;
-    }
-
-
-    // TEMPORARY RESTRICTION: CWA2026 STUDENT DASHBOARD ONLY
-    if (schoolCode.toUpperCase() === "CWA2026") {
-
-        alert(
-            "The school dashboard is not open for your school yet."
         );
 
         return;
